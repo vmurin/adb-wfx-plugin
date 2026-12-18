@@ -1510,10 +1510,15 @@ TEST(ShellMutationSuite, deleteFileNonEmptyOutputSurfacesErrorAndReturnsFalse) {
     CHECK_STR_EQ(error, "rm: /sdcard/missing.txt: No such file or directory");
 }
 
-TEST(ShellMutationSuite, removeDirSendsExactQuotedRmRfCommand) {
+// rmdir, never `rm -rf`: Double Commander empties a directory itself --
+// file by file, children before parents -- before it asks for the directory
+// to go. A directory that is still not empty at that point holds something
+// the user chose to keep: a file skipped during a move of the folder, or one
+// a delete skipped. A recursive remove would destroy exactly that file.
+TEST(ShellMutationSuite, removeDirSendsExactQuotedRmdirCommand) {
     std::string serial = "SERIAL1";
     std::string wfxPath = "/" + serial + std::string(TRICKY_REMOTE_PATH);
-    std::string command = "rm -rf " + shellQuote(TRICKY_REMOTE_PATH);
+    std::string command = "rmdir " + shellQuote(TRICKY_REMOTE_PATH);
 
     std::string written;
     auto transport = std::make_unique<RecordingTransport>(std::string("OKAY" "OKAY"), &written, nullptr);
@@ -1528,8 +1533,10 @@ TEST(ShellMutationSuite, removeDirSendsExactQuotedRmRfCommand) {
     CHECK_STR_EQ(written, expectedWritten);
 }
 
-TEST(ShellMutationSuite, removeDirNonEmptyOutputSurfacesErrorAndReturnsFalse) {
-    std::string errorText = "rm: /sdcard/x: Permission denied\n";
+// The refusal that protects a skipped file has to reach the user: the
+// directory stays, and the device's own words say why.
+TEST(ShellMutationSuite, removeDirOfNonEmptyDirectorySurfacesErrorAndReturnsFalse) {
+    std::string errorText = "rmdir: /sdcard/x: Directory not empty\n";
     std::string script = "OKAY" "OKAY" + errorText;
     auto transport = std::make_unique<RecordingTransport>(script, nullptr, nullptr);
     AdbClient client(singleUseFactory(std::move(transport)));
@@ -1537,7 +1544,7 @@ TEST(ShellMutationSuite, removeDirNonEmptyOutputSurfacesErrorAndReturnsFalse) {
 
     std::string error;
     CHECK(!core.removeDir("/SERIAL1/sdcard/x", &error));
-    CHECK_STR_EQ(error, "rm: /sdcard/x: Permission denied");
+    CHECK_STR_EQ(error, "rmdir: /sdcard/x: Directory not empty");
 }
 
 TEST(ShellMutationSuite, makeDirSendsExactQuotedMkdirCommand) {

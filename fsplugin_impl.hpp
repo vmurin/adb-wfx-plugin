@@ -744,9 +744,15 @@ public:
         return runMutatingShellCommand(rp, "rm -f " + shellQuote(rp.path), wfxRemote, error);
     }
 
+    // A plain rmdir, which refuses a directory that is not empty. Double
+    // Commander never needs more: before it removes a directory -- in a
+    // delete, and in a move it carries out file by file -- it has already
+    // removed every child itself. Whatever is still inside at this point is
+    // something the user chose to keep, such as a file skipped because the
+    // target already had one, and `rm -rf` here used to destroy it.
     bool removeDir(const std::string& wfxRemote, std::string* error) {
         RemotePath rp = parseWfxPath(wfxRemote);
-        return runMutatingShellCommand(rp, "rm -rf " + shellQuote(rp.path), wfxRemote, error);
+        return runMutatingShellCommand(rp, "rmdir " + shellQuote(rp.path), wfxRemote, error);
     }
 
     bool makeDir(const std::string& wfxRemote, std::string* error) {

@@ -445,7 +445,7 @@ else
     fail "cancellation took too long (${ELAPSED}s) -- did not exit promptly"
 fi
 
-# Best-effort: the partial file is inside TEST_ROOT and step 8's rm -rf
+# Best-effort: the partial file is inside TEST_ROOT and step 9's cleanup
 # below removes it anyway; no separate cleanup needed here.
 assert_under_test_root "$BIG_REMOTE_PATH"
 
@@ -508,15 +508,51 @@ else
     fail "download cancellation took too long (${DL_ELAPSED}s)"
 fi
 
-echo "=== Step 8: cleanup ==="
+echo "=== Step 8: removing a directory removes only an empty one ==="
+# Double Commander empties a directory itself, child by child, before it
+# asks the plugin to remove it. Anything still inside by then is a file the
+# user chose to keep -- one skipped while moving the folder, say -- so the
+# removal must refuse rather than take it along.
+EMPTY_DIR_WFX="$WFX_ROOT/empty_dir"
+EMPTY_DIR_PATH="$TEST_ROOT/empty_dir"
+"$DRIVER" mkdir "$EMPTY_DIR_WFX" >/dev/null
+assert_under_test_root "$EMPTY_DIR_PATH"
+assert_wfx_under_test_root "$EMPTY_DIR_WFX"
+"$DRIVER" rmdir "$EMPTY_DIR_WFX" >/dev/null
+if [ "$(remote_path_exists "$EMPTY_DIR_PATH")" = "NO" ]; then
+    pass "an empty directory is removed"
+else
+    fail "an empty directory survived rmdir: $EMPTY_DIR_PATH"
+fi
+
+KEPT_DIR_WFX="$WFX_ROOT/kept_dir"
+KEPT_DIR_PATH="$TEST_ROOT/kept_dir"
+"$DRIVER" mkdir "$KEPT_DIR_WFX" >/dev/null
+"$DRIVER" put "$ONEMIB_LOCAL" "$KEPT_DIR_WFX/kept.bin" >/dev/null
+assert_under_test_root "$KEPT_DIR_PATH"
+assert_wfx_under_test_root "$KEPT_DIR_WFX"
+if "$DRIVER" rmdir "$KEPT_DIR_WFX" >/dev/null 2>&1; then
+    fail "rmdir of a non-empty directory reported success"
+else
+    pass "rmdir of a non-empty directory is refused"
+fi
+if [ "$(remote_path_exists "$KEPT_DIR_PATH/kept.bin")" = "YES" ]; then
+    pass "the file inside the refused directory survived"
+else
+    fail "rmdir destroyed $KEPT_DIR_PATH/kept.bin"
+fi
+
+echo "=== Step 9: cleanup ==="
+# TEST_ROOT is not empty, and the plugin rightly refuses to remove such a
+# directory (step 8). Cleanup is not an operation under test, so it goes
+# straight through adb, as tests/bench.sh does.
 assert_under_test_root "$TEST_ROOT"
-assert_wfx_under_test_root "$WFX_ROOT"
-"$DRIVER" rmdir "$WFX_ROOT" >/dev/null
+"$ADB_BIN" -s "$SERIAL" shell "rm -rf '$TEST_ROOT'" >/dev/null
 EXISTS_AFTER="$(remote_path_exists "$TEST_ROOT")"
 if [ "$EXISTS_AFTER" = "NO" ]; then
     pass "$TEST_ROOT is gone after cleanup"
 else
-    fail "$TEST_ROOT still exists after rmdir"
+    fail "$TEST_ROOT still exists after cleanup"
 fi
 
 echo

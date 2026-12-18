@@ -17,6 +17,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   build, fails if a binary declares anything else. CI and releases now build
   macOS on `macos-15`.
 
+### Fixed
+
+- Moving a folder within the device (F6) could delete files the user had chosen
+  to keep. Double Commander moves a folder file by file and removes the source
+  folder at the end. When a file already existed at the target and the user
+  answered **Skip**, that file stayed in the source folder, and the plugin then
+  removed the folder with `rm -rf`, taking the skipped file with it. The plugin
+  now removes a folder with `rmdir`, which refuses a folder that is not empty:
+  the skipped file stays where it was, and Double Commander reports the folder
+  it could not remove. Deleting (F8) is unaffected, because Double Commander
+  removes a folder's contents itself before it removes the folder.
+
 ## [1.0.1] - 2026-09-08
 
 ### Added

@@ -329,8 +329,9 @@ it by name, and it is one of this project's release checks.
   creation and listing, upload/download with a fixed mtime, unusual
   filenames (spaces, apostrophes, Cyrillic, and literal shell
   metacharacters), an on-device copy that keeps the source and its date,
-  `settime`, cancelling a large transfer partway in both directions, and
-  cleanup. Every on-device path it touches lives under
+  `settime`, cancelling a large transfer partway in both directions,
+  removing a directory only when it is empty, and cleanup. Every on-device
+  path it touches lives under
   `/sdcard/adb_wfx_test/`, and it removes that directory when it finishes.
   With no device attached it prints a clear message and exits with a
   distinct code (42).
