@@ -29,7 +29,7 @@ constexpr const char* REQUIRED_EXPORTS[] = {
     "FsInitW",     "FsFindFirstW",  "FsFindNextW",   "FsFindClose",
     "FsGetFileW",  "FsPutFileW",    "FsRenMovFileW", "FsDeleteFileW",
     "FsRemoveDirW", "FsMkDirW",     "FsSetTimeW",    "FsStatusInfoW",
-    "FsGetDefRootName", "FsDisconnectW",
+    "FsGetDefRootName", "FsDisconnectW", "FsSupportsMoveFlag",
 };
 
 bool pluginIsBuilt() {
@@ -58,6 +58,25 @@ TEST(ExportsSuite, everyRequiredSymbolIsPresent) {
         CHECK(sym != nullptr);
     }
 
+    dlclose(handle);
+}
+
+TEST(ExportsSuite, declaresMoveFlagSupport) {
+    if (!pluginIsBuilt()) {
+        std::printf("SKIP ExportsSuite.declaresMoveFlagSupport: %s not built yet\n", PLUGIN_PATH);
+        return;
+    }
+
+    void* handle = dlopen(PLUGIN_PATH, RTLD_NOW);
+    CHECK(handle != nullptr);
+    if (handle == nullptr) {
+        return;
+    }
+    auto supportsMoveFlag = reinterpret_cast<BOOL (*)()>(dlsym(handle, "FsSupportsMoveFlag"));
+    CHECK(supportsMoveFlag != nullptr);
+    if (supportsMoveFlag != nullptr) {
+        CHECK(supportsMoveFlag());
+    }
     dlclose(handle);
 }
 

@@ -180,6 +180,7 @@ BOOL DCPCALL FsRemoveDir(char* RemoteName);
 BOOL DCPCALL FsRemoveDirW(WCHAR* RemoteName);
 BOOL DCPCALL FsDisconnect(char* DisconnectRoot);
 BOOL DCPCALL FsDisconnectW(WCHAR* DisconnectRoot);
+BOOL DCPCALL FsSupportsMoveFlag(void);
 BOOL DCPCALL FsSetAttr(char* RemoteName,int NewAttr);
 BOOL DCPCALL FsSetAttrW(WCHAR* RemoteName,int NewAttr);
 BOOL DCPCALL FsSetTime(char* RemoteName,FILETIME *CreationTime,

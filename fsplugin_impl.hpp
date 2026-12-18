@@ -578,6 +578,8 @@ public:
         }
 
         AdbError recvErr = client_.syncRecv(rp.serial, rp.path, fd, remoteInfo.size, progress);
+        struct stat written{};
+        const bool writtenKnown = ::fstat(fd, &written) == 0;
         ::close(fd);
 
         if (!recvErr.ok) {
@@ -629,7 +631,17 @@ public:
 
         if (copyFlags & FS_COPYFLAGS_MOVE) {
             std::string deleteError;
-            if (!deleteFile(wfxRemote, &deleteError)) {
+            // adbd ends a download with DONE and never says how many bytes
+            // it meant to send. The source goes only when as many arrived
+            // as STAT promised. STAT carries 32 bits of the size, so only
+            // those are compared, or no file over 4 GiB would ever match.
+            if (!writtenKnown || static_cast<uint32_t>(written.st_size) !=
+                                     static_cast<uint32_t>(remoteInfo.size)) {
+                if (error != nullptr) {
+                    *error = "downloaded, but the size differs from the one the device reported; "
+                             "the source was kept (copied, not moved): " + wfxRemote;
+                }
+            } else if (!deleteFile(wfxRemote, &deleteError)) {
                 // The one path in this class where FS_FILE_OK and a
                 // non-empty *error coexist, and fsplugin.cpp's
                 // FsGetFileW reports *error for exactly that reason.

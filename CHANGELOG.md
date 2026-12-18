@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `FsSupportsMoveFlag`, which tells Double Commander that the plugin deletes the
+  source itself when a file is moved to or from the local disk. A Double
+  Commander that asks for it allows F6 between the device and a local folder.
+
+### Fixed
+
+- A move from the device now deletes the file on the device only when as many
+  bytes arrived as the device had reported. A download that ended early used to
+  count as complete, and the move then deleted the only full copy.
+
 ## [1.0.2] - 2026-12-18
 
 ### Changed

@@ -272,11 +272,12 @@ against a real Android device (see [Testing](#testing)).
   protocol offers nothing to tell that apart from a directory that really is
   empty. A path that does not exist, or that is a file rather than a
   directory, *is* reported properly.
-- **Move (F6) to or from a local disk is refused by Double Commander
-  itself.** Moving files from the device to a local folder, or from a local
-  folder to the device, is rejected with "Function not implemented" before
-  this plugin is asked to do anything — as is a move between two attached
-  devices. Copying (F5) works in both directions, and rename/move *within*
+- **Move (F6) to or from a local disk needs a Double Commander that asks the
+  plugin for it.** The plugin supports it and says so through
+  `FsSupportsMoveFlag`, but a Double Commander that does not know that function
+  rejects the move with "Function not implemented" before this plugin is asked
+  to do anything. A move between two attached devices is always rejected that
+  way. Copying (F5) works in both directions, and rename/move *within*
   one device works normally; to move to or from the device, copy and then
   delete.
 - **A narrow rename/move/copy race.** Refusing to overwrite an existing

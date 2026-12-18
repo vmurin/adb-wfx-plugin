@@ -405,4 +405,11 @@ WFX_EXPORT BOOL DCPCALL FsDisconnectW(WCHAR* disconnectRoot) {
     }
 }
 
+// Double Commander moves files to and from the local disk only for a plugin
+// that declares it deletes the source itself on FS_COPYFLAGS_MOVE. Both
+// PluginCore::getFile and PluginCore::putFile do.
+WFX_EXPORT BOOL DCPCALL FsSupportsMoveFlag(void) {
+    return true;
+}
+
 } // extern "C"

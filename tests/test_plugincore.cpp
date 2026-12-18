@@ -1111,6 +1111,38 @@ TEST(GetFileSuite, moveWhoseRemoteDeleteFailsStillReturnsOkAndSaysSo) {
     CHECK_EQ(static_cast<int64_t>(st.st_mtime), static_cast<int64_t>(remoteMtime));
 }
 
+// adbd ends a download with DONE and never says how many bytes it meant to
+// send, so a short one looks like a success. On a move that would delete the
+// only complete copy.
+TEST(GetFileSuite, moveOfAShortDownloadKeepsTheSourceAndSaysSo) {
+    TestTempDir dir;
+    std::string localPath = dir.path() + "/moved.bin";
+    std::string content = "abc";
+
+    std::string statScript = "OKAY" "OKAY" "STAT" + encodeStatBody(0100644, 10, 1600000000);
+    std::string recvScript = "OKAY" "OKAY" +
+        syncHeaderBytes("DATA", static_cast<uint32_t>(content.size())) + content +
+        syncHeaderBytes("DONE", 0);
+
+    QueueFactory factory;
+    factory.push(std::make_unique<RecordingTransport>(statScript, nullptr, nullptr));
+    factory.push(std::make_unique<RecordingTransport>(recvScript, nullptr, nullptr));
+    factory.push(std::make_unique<RecordingTransport>(std::string("OKAY" "OKAY"), nullptr, nullptr));
+
+    AdbClient client(factory.asFactory());
+    PluginCore core(client);
+
+    ProgressFn progress = [](uint64_t, uint64_t) { return true; };
+    std::string error;
+    int result = core.getFile("/SERIAL1/sdcard/photo.jpg", localPath, FS_COPYFLAGS_MOVE, progress,
+                               &error);
+
+    CHECK_EQ(result, FS_FILE_OK);
+    CHECK_EQ(factory.callCount(), 2); // stat and download, no delete
+    CHECK(error.find("copied, not moved") != std::string::npos);
+    CHECK_STR_EQ(readFile(localPath), content);
+}
+
 TEST(GetFileSuite, downloadToANewTargetIsWrittenDirectlyUnderItsFinalName) {
     TestTempDir dir;
     std::string localPath = dir.path() + "/photo.jpg";

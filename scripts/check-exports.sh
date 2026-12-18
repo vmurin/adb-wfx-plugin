@@ -29,6 +29,7 @@ EXPORTS=(
     FsStatusInfoW
     FsGetDefRootName
     FsDisconnectW
+    FsSupportsMoveFlag
 )
 
 case "$(uname -s)" in
