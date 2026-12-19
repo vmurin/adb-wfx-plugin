@@ -35,6 +35,7 @@
 #include "transport.hpp"
 #include "utils.hpp"
 
+#include <cerrno>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
@@ -123,7 +124,7 @@ WFX_EXPORT int DCPCALL FsInitW(int pluginNr, tProgressProcW progressProc, tLogPr
     }
 }
 
-WFX_EXPORT HANDLE DCPCALL FsFindFirstW(WCHAR* path, WIN32_FIND_DATAW* findData) {
+static HANDLE findFirst(WCHAR* path, WIN32_FIND_DATAW* findData, int* errorCode) {
     try {
         if (!gPluginCore) {
             return INVALID_HANDLE_VALUE;
@@ -142,12 +143,21 @@ WFX_EXPORT HANDLE DCPCALL FsFindFirstW(WCHAR* path, WIN32_FIND_DATAW* findData) 
         reportWarning(gRequestProcW, gPluginNr, warning);
 
         if (!advanceFindData(handle.get(), findData)) {
+            *errorCode = noFilesErrorCode(*handle);
             return INVALID_HANDLE_VALUE; // genuinely empty (or every entry was unfittable)
         }
         return handle.release();
     } catch (...) {
         return INVALID_HANDLE_VALUE;
     }
+}
+
+WFX_EXPORT HANDLE DCPCALL FsFindFirstW(WCHAR* path, WIN32_FIND_DATAW* findData) {
+    int errorCode = 0;
+    HANDLE result = findFirst(path, findData, &errorCode);
+    // Must be the last: releasing findFirst's locals may change errno.
+    errno = errorCode;
+    return result;
 }
 
 WFX_EXPORT BOOL DCPCALL FsFindNextW(HANDLE hdl, WIN32_FIND_DATAW* findData) {

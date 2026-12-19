@@ -137,6 +137,14 @@ inline bool advanceFindData(FindHandle* handle, WIN32_FIND_DATAW* findData) {
     return false;
 }
 
+// The errno FsFindFirstW leaves when a successful listing has nothing to
+// hand out. ERROR_NO_MORE_FILES tells Double Commander that the directory
+// is empty, so that it removes it after a move. A listing whose every name
+// was skipped by advanceFindData above is not empty and must not say so.
+inline int noFilesErrorCode(const FindHandle& handle) {
+    return handle.entries.empty() ? ERROR_NO_MORE_FILES : 0;
+}
+
 // Raises warning (if non-empty) as an RT_MsgOK dialog via requestProc --
 // used for listDirectory's *warning output (e.g. "device unauthorized",
 // see PluginCore::listDirectory above), which must reach the user even

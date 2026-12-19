@@ -170,6 +170,26 @@ TEST(AdvanceFindDataSuite, successiveCallsWalkTheListingInOrderThenExhaust) {
 }
 
 // ---------------------------------------------------------------------
+// noFilesErrorCode
+// ---------------------------------------------------------------------
+
+TEST(NoFilesErrorCodeSuite, emptyListingIsReportedAsAnEmptyDirectory) {
+    FindHandle handle;
+    CHECK_EQ(noFilesErrorCode(handle), ERROR_NO_MORE_FILES);
+}
+
+TEST(NoFilesErrorCodeSuite, listingOfOnlyUnfittableNamesIsNotAnEmptyDirectory) {
+    FindHandle handle;
+    FindResult tooLong;
+    tooLong.name = std::string(300, 'x');
+    handle.entries = {tooLong};
+
+    WIN32_FIND_DATAW findData;
+    CHECK(!advanceFindData(&handle, &findData));
+    CHECK_EQ(noFilesErrorCode(handle), 0);
+}
+
+// ---------------------------------------------------------------------
 // isWriteOperation -- exhaustive over every FS_STATUS_OP_* constant
 // (this is exactly what would have caught a missing SYNC_PUT/SYNC_DELETE
 // case).
