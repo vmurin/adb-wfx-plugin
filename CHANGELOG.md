@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.4] - 2026-12-19
+
+### Fixed
+
+- The plugin now tells Double Commander when a folder is empty. Until now an
+  empty folder looked the same as a folder that could not be read. Upcoming
+  versions of Double Commander keep a source folder they could not read after a
+  move, so without this an empty folder would stay on the device after F6.
+  Nothing changes with the versions released so far.
+
 ## [1.0.3] - 2026-12-19
 
 ### Added
@@ -127,6 +137,7 @@ only, permission-denied directories are indistinguishable from empty ones, and
 F6 to or from a local disk is refused by Double Commander itself before the
 plugin is asked to do anything.
 
+[1.0.4]: https://github.com/vmurin/adb-wfx-plugin/releases/tag/v1.0.4
 [1.0.3]: https://github.com/vmurin/adb-wfx-plugin/releases/tag/v1.0.3
 [1.0.2]: https://github.com/vmurin/adb-wfx-plugin/releases/tag/v1.0.2
 [1.0.1]: https://github.com/vmurin/adb-wfx-plugin/releases/tag/v1.0.1
