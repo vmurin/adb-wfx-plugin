@@ -275,7 +275,7 @@ against a real Android device (see [Testing](#testing)).
 - **Move (F6) to or from a local disk needs a Double Commander that asks the
   plugin for it.** The plugin supports it and says so through
   `FsSupportsMoveFlag`, but a Double Commander that does not know that function
-  rejects the move with "Function not implemented" before this plugin is asked
+  — every released version so far — rejects the move with "Function not implemented" before this plugin is asked
   to do anything. A move between two attached devices is always rejected that
   way. Copying (F5) works in both directions, and rename/move *within*
   one device works normally; to move to or from the device, copy and then

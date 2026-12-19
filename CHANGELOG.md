@@ -7,11 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-19
+
 ### Added
 
 - `FsSupportsMoveFlag`, which tells Double Commander that the plugin deletes the
   source itself when a file is moved to or from the local disk. A Double
-  Commander that asks for it allows F6 between the device and a local folder.
+  Commander that asks for it allows F6 between the device and a local folder. No
+  released Double Commander does yet; with those F6 is still refused.
 
 ### Fixed
 
@@ -124,6 +127,7 @@ only, permission-denied directories are indistinguishable from empty ones, and
 F6 to or from a local disk is refused by Double Commander itself before the
 plugin is asked to do anything.
 
+[1.0.3]: https://github.com/vmurin/adb-wfx-plugin/releases/tag/v1.0.3
 [1.0.2]: https://github.com/vmurin/adb-wfx-plugin/releases/tag/v1.0.2
 [1.0.1]: https://github.com/vmurin/adb-wfx-plugin/releases/tag/v1.0.1
 [1.0.0]: https://github.com/vmurin/adb-wfx-plugin/releases/tag/v1.0.0

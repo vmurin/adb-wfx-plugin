@@ -7,6 +7,6 @@
 #ifndef ADB_WFX_VERSION_H
 #define ADB_WFX_VERSION_H
 
-#define ADB_WFX_VERSION "1.0.2"
+#define ADB_WFX_VERSION "1.0.3"
 
 #endif // ADB_WFX_VERSION_H
